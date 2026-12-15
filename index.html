@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictor de Precio de Laptops</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent-bg: #eff6ff;
+      --accent-border: #bfdbfe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 820px;
+      padding: 2rem 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    header {
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.25rem;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      font-weight: 700;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, select {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .actions {
+      margin-top: 1.75rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      background-color: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      display: none;
+    }
+
+    .result-box.visible {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-box span {
+      font-size: 0.95rem;
+      color: #1e40af;
+      font-weight: 500;
+    }
+
+    .result-box strong {
+      font-size: 1.65rem;
+      color: #1e3a8a;
+    }
+
+    .error {
+      background-color: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .error span {
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Predictor de Precio de Laptops</h1>
+      <p>Configura las especificaciones de hardware para estimar su valor en dólares (USD).</p>
+    </header>
+
+    <form id="form-laptop">
+      <div class="section-title">Información General</div>
+      <div class="grid">
+        <div class="field">
+          <label for="Company">Marca</label>
+          <select id="Company" name="Company">
+            <option value="Apple">Apple</option>
+            <option value="Asus">Asus</option>
+            <option value="Acer">Acer</option>
+            <option value="Dell" selected>Dell</option>
+            <option value="HP">HP</option>
+            <option value="Lenovo">Lenovo</option>
+            <option value="MSI">MSI</option>
+            <option value="Toshiba">Toshiba</option>
+            <option value="Razer">Razer</option>
+            <option value="Microsoft">Microsoft</option>
+            <option value="Samsung">Samsung</option>
+            <option value="Huawei">Huawei</option>
+            <option value="Xiaomi">Xiaomi</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="TypeName">Tipo de Equipo</label>
+          <select id="TypeName" name="TypeName">
+            <option value="Notebook">Notebook</option>
+            <option value="Ultrabook" selected>Ultrabook</option>
+            <option value="Gaming">Gaming</option>
+            <option value="2 in 1 Convertible">2 in 1 Convertible</option>
+            <option value="Workstation">Workstation</option>
+            <option value="Netbook">Netbook</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="OpSys">Sistema Operativo</label>
+          <select id="OpSys" name="OpSys">
+            <option value="Windows 10" selected>Windows 10</option>
+            <option value="Windows 10 S">Windows 10 S</option>
+            <option value="Windows 7">Windows 7</option>
+            <option value="macOS">macOS</option>
+            <option value="Mac OS X">Mac OS X</option>
+            <option value="Linux">Linux</option>
+            <option value="Chrome OS">Chrome OS</option>
+            <option value="No OS">Sin Sistema (No OS)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="Weight">Peso (kg)</label>
+          <input type="number" id="Weight" name="Weight" step="0.01" min="0.5" max="6" value="1.45" required>
+        </div>
+      </div>
+
+      <div class="section-title">Procesador y Gráficos</div>
+      <div class="grid">
+        <div class="field">
+          <label for="cpu_brand">Marca CPU</label>
+          <select id="cpu_brand" name="cpu_brand">
+            <option value="Intel" selected>Intel</option>
+            <option value="AMD">AMD</option>
+            <option value="Samsung">Samsung</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cpu_name">Modelo / Gama CPU</label>
+          <select id="cpu_name" name="cpu_name">
+            <option value="Core i7">Intel Core i7</option>
+            <option value="Core i5" selected>Intel Core i5</option>
+            <option value="Core i3">Intel Core i3</option>
+            <option value="Core M">Intel Core M</option>
+            <option value="Celeron Dual">Intel Celeron Dual</option>
+            <option value="Pentium Quad">Intel Pentium Quad</option>
+            <option value="Atom">Intel Atom</option>
+            <option value="Xeon E3-1505M">Intel Xeon E3</option>
+            <option value="Ryzen 1700">AMD Ryzen 1700</option>
+            <option value="Ryzen 1600">AMD Ryzen 1600</option>
+            <option value="A9-Series 9420">AMD A9-Series</option>
+            <option value="A6-Series 9220">AMD A6-Series</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cpu_speed">Velocidad CPU (GHz)</label>
+          <input type="number" id="cpu_speed" name="cpu_speed" step="0.1" min="0.8" max="4.5" value="2.5" required>
+        </div>
+
+        <div class="field">
+          <label for="gpu_brand">Marca GPU</label>
+          <select id="gpu_brand" name="gpu_brand">
+            <option value="Intel" selected>Intel</option>
+            <option value="Nvidia">Nvidia</option>
+            <option value="AMD">AMD</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="gpu_name">Modelo GPU</label>
+          <select id="gpu_name" name="gpu_name">
+            <option value="HD Graphics 620" selected>Intel HD Graphics 620</option>
+            <option value="HD Graphics 520">Intel HD Graphics 520</option>
+            <option value="UHD Graphics 620">Intel UHD Graphics 620</option>
+            <option value="Iris Plus Graphics 640">Intel Iris Plus 640</option>
+            <option value="GeForce GTX 1050">Nvidia GTX 1050</option>
+            <option value="GeForce GTX 1050 Ti">Nvidia GTX 1050 Ti</option>
+            <option value="GeForce GTX 1060">Nvidia GTX 1060</option>
+            <option value="GeForce GTX 1070">Nvidia GTX 1070</option>
+            <option value="GeForce GTX 1080">Nvidia GTX 1080</option>
+            <option value="GeForce 940MX">Nvidia GeForce 940MX</option>
+            <option value="Quadro M1200">Nvidia Quadro M1200</option>
+            <option value="Radeon 530">AMD Radeon 530</option>
+            <option value="Radeon Pro 555">AMD Radeon Pro 555</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">Memoria y Almacenamiento</div>
+      <div class="grid">
+        <div class="field">
+          <label for="Ram">Memoria RAM (GB)</label>
+          <select id="Ram" name="Ram">
+            <option value="2">2 GB</option>
+            <option value="4">4 GB</option>
+            <option value="6">6 GB</option>
+            <option value="8" selected>8 GB</option>
+            <option value="12">12 GB</option>
+            <option value="16">16 GB</option>
+            <option value="24">24 GB</option>
+            <option value="32">32 GB</option>
+            <option value="64">64 GB</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="memory_type">Tipo de Almacenamiento</label>
+          <select id="memory_type" name="memory_type">
+            <option value="SSD" selected>SSD</option>
+            <option value="HDD">HDD</option>
+            <option value="Flash Storage">Flash Storage</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="primary_storage_gb">Capacidad Principal (GB)</label>
+          <select id="primary_storage_gb" name="primary_storage_gb">
+            <option value="32">32 GB</option>
+            <option value="64">64 GB</option>
+            <option value="128">128 GB</option>
+            <option value="256" selected>256 GB</option>
+            <option value="512">512 GB</option>
+            <option value="1000">1000 GB (1 TB)</option>
+            <option value="2000">2000 GB (2 TB)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">Pantalla</div>
+      <div class="grid">
+        <div class="field">
+          <label for="Inches">Tamaño (Pulgadas)</label>
+          <input type="number" id="Inches" name="Inches" step="0.1" min="10" max="18.5" value="14.0" required>
+        </div>
+
+        <div class="field">
+          <label for="resolution_preset">Resolución de Pantalla</label>
+          <select id="resolution_preset">
+            <option value="1366x768">HD (1366 x 768)</option>
+            <option value="1440x900">WXGA+ (1440 x 900)</option>
+            <option value="1600x900">HD+ (1600 x 900)</option>
+            <option value="1920x1080" selected>Full HD (1920 x 1080)</option>
+            <option value="2560x1440">Quad HD (2560 x 1440)</option>
+            <option value="2560x1600">Retina QHD+ (2560 x 1600)</option>
+            <option value="3200x1800">QHD+ (3200 x 1800)</option>
+            <option value="3840x2160">4K Ultra HD (3840 x 2160)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="IPS_panel">Panel IPS</label>
+          <select id="IPS_panel" name="IPS_panel">
+            <option value="0">No</option>
+            <option value="1" selected>Sí</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="touchscreen">Pantalla Táctil</label>
+          <select id="touchscreen" name="touchscreen">
+            <option value="0" selected>No</option>
+            <option value="1">Sí</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="btn-submit">Calcular Precio</button>
+      </div>
+    </form>
+
+    <div id="resultado-box" class="result-box">
+      <span id="resultado-label">Precio estimado del equipo:</span>
+      <strong id="resultado-valor">$0.00 USD</strong>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("form-laptop").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit");
+      const box = document.getElementById("resultado-box");
+      const label = document.getElementById("resultado-label");
+      const valor = document.getElementById("resultado-valor");
+
+      btn.disabled = true;
+      btn.textContent = "Calculando...";
+
+      const formData = new FormData(e.target);
+      const datos = Object.fromEntries(formData.entries());
+
+      // Separar resolución elegida en width y height
+      const [width, height] = document.getElementById("resolution_preset").value.split("x");
+      datos.resolution_width = parseInt(width);
+      datos.resolution_height = parseInt(height);
+
+      // Convertir campos numéricos
+      ["Inches", "cpu_speed", "Weight"].forEach(k => datos[k] = parseFloat(datos[k]));
+      ["touchscreen", "IPS_panel", "Ram", "primary_storage_gb"].forEach(k => datos[k] = parseInt(datos[k]));
+
+      try {
+        const resp = await fetch("http://127.0.0.1:8000/predecir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+
+        if (!resp.ok) throw new Error("Error en la respuesta del servidor");
+
+        const json = await resp.json();
+        box.classList.remove("error");
+        box.classList.add("visible");
+        label.textContent = "Precio estimado del equipo:";
+        valor.textContent = `$${json.precio_usd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD`;
+      } catch (err) {
+        box.classList.add("visible", "error");
+        label.textContent = "No se pudo conectar con el servidor (revisa que uvicorn esté corriendo).";
+        valor.textContent = "";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Calcular Precio";
+      }
+    });
+  </script>
+</body>
+</html>
